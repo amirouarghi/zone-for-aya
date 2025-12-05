@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Aya Space — Session</title>
+
+  <!-- EmailJS (kept as in original file) -->
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script> (function(){ emailjs.init("C6mh1xBygOmjuOEaT"); })(); </script>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-1:#0b0710;
+      --bg-2:#12041a;
+      --pink:#ff6fb5;
+      --purple:#6b3cff;
+      --muted:#d9cbe8;
+      --card:#110918;
+      --glass: rgba(255,255,255,0.04);
+      font-size: clamp(14px, 1.6vw, 18px);
+    }
+    *{box-sizing:border-box;font-family:'Tajawal',system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;}
+    html,body{height:100%;margin:0;background:radial-gradient(1200px 600px at 10% 10%, rgba(255,111,181,0.06), transparent), radial-gradient(900px 500px at 90% 90%, rgba(107,60,255,0.05), transparent), linear-gradient(180deg,var(--bg-1),var(--bg-2));color:#fff}
+
+    /* Centering container */
+    .center-page{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:28px;text-align:center}
+
+    /* Card */
+    .card{width:100%;max-width:920px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:20px;padding:26px;backdrop-filter:blur(6px);box-shadow: 0 10px 40px rgba(107,60,255,0.12), inset 0 1px 0 rgba(255,255,255,0.02);position:relative;overflow:hidden}
+    /* soft light behind card */
+    .card::before{content:"";position:absolute;left:50%;top:-30%;transform:translateX(-50%);width:520px;height:520px;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(255,111,181,0.12), rgba(107,60,255,0.08) 30%, transparent 55%);filter:blur(40px);pointer-events:none}
+
+    h1{margin:0;font-weight:700;font-size:20px;letter-spacing:0.2px;color:var(--pink)}
+    h2{margin:0;font-weight:300;font-size:18px;color:#f3eaff}
+
+    p.lead{color:var(--muted);margin-top:8px;font-size:14px}
+
+    /* Buttons */
+    .btn{margin-top:18px;padding:12px 20px;font-size:15px;background:linear-gradient(90deg,var(--pink),var(--purple));border:none;color:#111;border-radius:14px;cursor:pointer;transition:transform .18s ease,box-shadow .18s;box-shadow: 0 6px 20px rgba(107,60,255,0.16);
+    }
+    .btn:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(107,60,255,0.22)}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);box-shadow:none;border-radius:12px}
+
+    /* layout for mood and chat */
+    #mood-screen{display:none;padding:26px}
+    .moods{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px}
+    .mood-btn{min-width:120px}
+
+    /* chat */
+    #chat-screen{display:none;flex-direction:column;padding:6px;padding-top:0;position:relative;}
+    #chat-box{width:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding-top:60px;}
+
+    .bubble-q{align-self:flex-start;background:linear-gradient(180deg,#0f0b14, rgba(255,255,255,0.02));padding:14px;border-radius:14px;border-top-left-radius:4px;max-width:80%;box-shadow:0 6px 18px rgba(107,60,255,0.04);position:relative}
+    .bubble-q::after{content:"";position:absolute;left:-8px;top:12px;width:12px;height:12px;background:linear-gradient(180deg,#0f0b14, rgba(255,255,255,0.02));transform:rotate(45deg)}
+
+    .bubble-a{align-self:flex-end;background:linear-gradient(90deg,var(--pink),var(--purple));color:#0b0710;padding:14px;border-radius:14px;border-top-right-radius:4px;max-width:80%;box-shadow:0 12px 30px rgba(107,60,255,0.18)}
+
+    /* input */
+    #answer-input{width:100%;max-width:820px;padding:12px;border-radius:12px;border:none;outline:none;margin-top:14px;background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.04);padding-left:14px}
+
+    .small-muted{color:var(--muted);font-size:13px;margin-top:8px}
+    footer{color:var(--muted);font-size:13px;text-align:center;padding:18px}
+
+    /* final summary box */
+    .summary-box{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));padding:16px;border-radius:12px;margin-top:12px;color:var(--muted);white-space:pre-wrap;border:1px solid rgba(255,255,255,0.02)}
+
+    /* progress */
+    #progress{font-size:13px;color:var(--muted);text-align:left;margin-top:10px}
+
+    /* icons / mood visuals */
+    .mood-icon{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));border:1px solid rgba(255,255,255,0.02);box-shadow: 0 8px 22px rgba(107,60,255,0.05)}
+
+    /* typing cursor */
+    .typing{display:inline-block;width:8px;height:8px;background:#fff;border-radius:50%;margin-left:6px;opacity:0;animation:blink 1s infinite}
+    @keyframes blink{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+
+    /* responsive */
+    @media (max-width:640px){
+      .card{padding:18px;border-radius:16px;width:94%;margin:auto}
+      h1{font-size:18px}
+      h2{font-size:16px}
+      .btn{width:100%;padding:14px;font-size:16px}
+      #answer-input{padding:14px;font-size:15px}
+      #chat-box{max-width:100%;padding:0 4px}
+      .bubble-q,.bubble-a{max-width:95%;font-size:15px;padding:12px}
+      .moods{flex-direction:column;gap:10px}
+      .mood-btn{width:100%;min-width:100%}
+    }
+      h1{font-size:18px} h2{font-size:16px}
+      .btn{width:100%}
+      #answer-input{padding:12px}
+    }
+
+  /* Sticky header for mobile */
+    .mobile-header{position:fixed;top:0;left:0;width:100%;background:rgba(0,0,0,0.35);backdrop-filter:blur(8px);padding:10px;text-align:center;z-index:99;display:none;}
+
+    @media(max-width:640px){
+      .mobile-header{display:block;}
+      .center-page{padding:8px;}
+      .card{padding:14px;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="center-page">
+    <div class="card" role="main">
+      <div id="welcome-screen">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;align-items:center">
+          <!-- Info button -->
+          <button id="info-btn" class="btn ghost" style="padding:6px 12px;font-size:13px">ℹ️</button>
+
+          <!-- Language toggle -->
+          <button id="lang-toggle" class="btn ghost" style="padding:6px 12px;font-size:13px">العربية</button>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+          <button id="lang-toggle" class="btn ghost" style="padding:6px 12px;font-size:13px">العربية</button>
+        </div>
+        <h1 class="t-en">Aya — a quiet, safe place.</h1>
+        <h1 class="t-ar" style="display:none">آية — مساحة هادئة وآمنة.</h1>
+
+        <h2 class="t-en" style="margin-top:8px">When you're ready, this session will listen. Your words become a private, single report kept for you only.</h2>
+        <h2 class="t-ar" style="margin-top:8px;display:none">عندما تكون جاهزة، ستستمع هذه الجلسة إليك. كلماتك تتحول إلى تقرير واحد خاص يُحفظ لك فقط.</h2>
+
+        <p class="lead t-en">A short session that adapts its questions to your mood. All answers stay private.</p>
+        <p class="lead t-ar" style="display:none">جلسة قصيرة تتكيف أسئلتها حسب مزاجك. كل الإجابات تبقى سرية.</p>
+
+        <div style="margin-top:18px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button id="start-btn" class="btn t-en">Start session</button>
+          <button id="start-btn" class="btn t-ar" style="display:none">بدء الجلسة</button>
+          <button id="about-btn" class="btn ghost t-en">About this project</button>
+          <button id="about-btn" class="btn ghost t-ar" style="display:none">حول المشروع</button>
+        </div>
+      </div>
+      </div>
+
+      <div id="mood-screen" style="display:none">
+        <button id="back-to-welcome" class="btn ghost" style="margin-bottom:12px">⬅ Back</button>
+        <h2 class="t-en" style="text-align:center;color:#fde6f6">Choose your mood</h2>
+        <h2 class="t-ar" style="text-align:center;color:#fde6f6;display:none">اختاري حالتك الشعورية</h2>
+
+        <p class="small-muted t-en">Select the feeling that matches you — questions will adapt.</p>
+        <p class="small-muted t-ar" style="display:none">اختاري الشعور الأقرب إليك — وستتكيّف الأسئلة تلقائياً.</p>
+
+        <div class="moods" style="margin-top:14px">
+          <button class="btn mood-btn" data-mood="angry">Angry</button>
+          <button class="btn mood-btn" data-mood="sad">Sad</button>
+          <button class="btn mood-btn" data-mood="missing">Missing</button>
+          <button class="btn mood-btn" data-mood="lost">Lost</button>
+        </div>
+      </div>
+      </div>
+
+      <div id="chat-screen" style="display:none">
+        <div id="chat-box" aria-live="polite"></div>
+
+        <input id="answer-input" placeholder="اكتبي إجابتك… (أو اضغطي Enter)" />
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+          <button id="send-answer" class="btn"><span class="t-en">Send</span><span class="t-ar" style="display:none">إرسال</span></button>
+          <button id="end-session" class="btn ghost"><span class="t-en">End Session</span><span class="t-ar" style="display:none">إنهاء الجلسة</span></button>
+        </div>
+
+        <div id="progress" class="small-muted"></div>
+
+        <div id="final-screen" style="display:none;margin-top:14px">
+          <h3 style="margin-bottom:8px;color:var(--pink)"><span class="t-en">Session summary (preview)</span><span class="t-ar" style="display:none">ملخص الجلسة</span></h3>
+          <div id="final-summary" class="summary-box"></div>
+          <div style="margin-top:12px;display:flex;gap:8px;justify-content:center">
+            <button id="send-report" class="btn"><span class="t-en">Send report privately</span><span class="t-ar" style="display:none">إرسال التقرير</span></button>
+            <button id="restart" class="btn ghost"><span class="t-en">Restart session</span><span class="t-ar" style="display:none">إعادة الجلسة</span></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>Built for private quiet conversations — this session remains private for the user's email.</footer>
+
+  <script>
+    /* ---------- Config ---------- */
+    const SERVICE_ID = "service_nnxi2xd";
+    const TEMPLATE_ID = "template_3gis38m";
+    const RECIPIENT_EMAIL = "thexamir007@gmail.com";
+
+    /* ---------- Questions (kept, improved wording slightly) ---------- */
+    // Bilingual questions
+const QUESTIONS = {
+  angry: {
+    en: [
+      "What exactly triggered your anger today?",
+      "Is this anger from a single moment or a build-up of many things?",
+      "Did you feel unheard or dismissed in the situation?",
+      "Which part of the event hurt you the most?",
+      "Do you feel your reaction was protective or impulsive?",
+      "Was there something you wished someone had noticed earlier?",
+      "If you could replay the moment, what would you change?",
+      "What do you need right now: space or comfort?",
+      "Do you think another emotion is under your anger?",
+      "If someone truly listened, what's the first thing you'd say?"
+    ],
+    ar: [
+      "ما الذي أثار غضبك اليوم بالضبط؟",
+      "هل هذا الغضب ناتج عن لحظة واحدة أم تراكم من عدة أمور؟",
+      "هل شعرتِ أنك غير مسموعة أو تم تجاهلكِ في الموقف؟",
+      "أي جزء من الموقف كان الأكثر إيلاماً لك؟",
+      "هل تحسين أن ردّة فعلك كانت دفاعية أم عاطفية؟",
+      "هل كان هناك شيء تمنّيتِ لو أنّ أحداً لاحظه قبل أن تغضبي؟",
+      "لو أعدنا اللحظة، ما الشيء الذي كنت ستغيّرينه؟",
+      "ما الذي تحتاجينه الآن: مساحة أم حضور شخص يطمئنك؟",
+      "هل تحسين أن هناك شعوراً آخر خلف الغضب؟",
+      "لو استمع لك أحد بصدق، ما أول ما ستقولينه؟"
+    ]
+  },
+  sad: {
+    en: [
+      "What made your heart feel heavy today?",
+      "Is this sadness new or something you've carried for a while?",
+      "What is the hardest part about what you're feeling now?",
+      "Do you feel alone in this sadness or just overwhelmed?",
+      "What do you wish someone understood about your silence?",
+      "Is there something you're afraid to say out loud?",
+      "What memory or thought keeps repeating in your mind?",
+      "Would letting yourself cry help, or make it harder?",
+      "What kind of support would comfort you most right now?",
+      "If your sadness had a voice, what would it say?"
+    ],
+    ar: [
+      "ما الذي جعل قلبك ثقيلاً اليوم؟",
+      "هل هذا الحزن جديد أم شيئاً تحملينه منذ مدة؟",
+      "ما أصعب جانب فيما تحسين به الآن؟",
+      "هل تحسين بالوحدة في حزنك أم فقط بالإرهاق؟",
+      "ما الشيء الذي تتمنّين لو فهمه أحد من صمتك؟",
+      "هل هناك أمر تخافين قوله بصوتٍ عالٍ؟",
+      "ما الذكرى أو الفكرة التي لا تتوقف عن الدوران في ذهنك؟",
+      "هل تعتقدين أن البكاء سيريحك أم سيزيد الأمر صعوبة؟",
+      "ما نوع الدعم الذي تتمنّين الحصول عليه الآن؟",
+      "لو كان لحزنك صوت، ماذا كان سيقول؟"
+    ]
+  },
+  missing: {
+    en: [
+      "Who appears first in your mind when you feel this longing?",
+      "Do you miss their presence or how they made you feel?",
+      "Is this longing peaceful or painful?",
+      "Which moment with them do you replay the most?",
+      "What would you tell them if you had one minute?",
+      "Which part of you feels emptier when you think of them?",
+      "Is this feeling from today or from old memories?",
+      "Do you think they miss you too, or not really?",
+      "What's the strongest reason behind this longing?",
+      "If they stood before you now, what would you do?"
+    ],
+    ar: [
+      "من أول شخص يظهر في بالك عندما تحسين بالشوق؟",
+      "هل تشتاقين لوجوده أم للشعور الذي كان يمنحك إياه؟",
+      "هل هذا الشوق مؤلم أم مريح؟",
+      "ما اللحظة التي تسترجعينها معه أكثر شيء؟",
+      "ما الشيء الذي تتمنّين قوله له لو أتيحت لك دقيقة واحدة؟",
+      "أي جزء منك يصبح أكثر فراغاً عندما تفكرين فيه؟",
+      "هل هذا الشعور نابع من اليوم أم من ذكريات قديمة؟",
+      "هل تعتقدين أنه يشتاق لك أيضاً؟",
+      "ما أقوى سبب خلف هذا الاشتياق؟",
+      "لو وقف أمامك الآن، ماذا كنت ستفعلين؟"
+    ]
+  },
+  lost: {
+    en: [
+      "What was the first thought that made you feel lost today?",
+      "Do you feel mentally tired or emotionally overwhelmed?",
+      "Which part of your life feels unclear or confusing right now?",
+      "Is this feeling constant or does it come in waves?",
+      "What's one decision you wish you didn't have to make?",
+      "Do you feel disconnected from yourself or from others?",
+      "What is something you wish someone had asked you today?",
+      "What are you afraid of choosing wrong right now?",
+      "What do you need most: clarity, reassurance, or rest?",
+      "If you could pause life for a moment, what would you try to understand?"
+    ],
+    ar: [
+      "ما أول فكرة جعلتك تحسين بالضياع اليوم؟",
+      "هل إحساسك ناتج عن تعب ذهني أم ضغط عاطفي؟",
+      "أي جزء من حياتك يبدو غير واضح الآن؟",
+      "هل هذا الشعور مستمر أم يأتي على شكل موجات؟",
+      "ما القرار الذي تتمنّين لو لم تكوني مضطرة لاتخاذه؟",
+      "هل تحسين بأنك بعيدة عن نفسك أم عن الآخرين؟",
+      "ما الشيء الذي تمنّيتِ لو يسألك عنه أحد اليوم؟",
+      "ما الذي تخافين اتخاذه بشكل خاطئ حالياً؟",
+      "ما الذي تحتاجينه الآن: وضوح، طمأنينة، أم راحة؟",
+      "لو توقفت الحياة للحظة، ما الشيء الذي تحاولين فهمه؟"
+    ]
+  }
+};
+
+    /* ---------- State ---------- */
+    let currentMood = null;
+    let sessionQuestions = [];
+    let answers = [];
+    let qIndex = 0;
+
+    /* ---------- Helpers ---------- */
+    function shuffle(arr){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+    /* ---------- UI refs ---------- */
+    const welcome = document.getElementById('welcome-screen');
+    const moodScreen = document.getElementById('mood-screen');
+    const chatScreen = document.getElementById('chat-screen');
+    const chatBox = document.getElementById('chat-box');
+    const input = document.getElementById('answer-input');
+    const progress = document.getElementById('progress');
+    const finalScreen = document.getElementById('final-screen');
+    const finalSummaryEl = document.getElementById('final-summary');
+
+    /* ---------- Flow ---------- */
+    document.getElementById('start-btn').addEventListener('click', () => {
+      welcome.style.display = 'none';
+      moodScreen.style.display = 'block';
+      chatScreen.style.display = 'none';
+    });
+
+    document.getElementById('about-btn').addEventListener('click', ()=>{
+      alert('Aya Space — private session tool. Answers are collected into a single email to the recipient.');
+    });
+
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMood = btn.getAttribute('data-mood');
+        // load questions in current language
+        sessionQuestions = shuffle(QUESTIONS[currentMood][langState]);
+        answers = [];
+        qIndex = 0;
+        moodScreen.style.display = 'none';
+        chatScreen.style.display = 'block';
+        chatBox.innerHTML = '';
+        finalScreen.style.display = 'none';
+        showNext();
+      });
+    });
+
+    function showNext(){
+      updateProgress();
+      if(qIndex >= sessionQuestions.length){ endSession(); return; }
+      const q = sessionQuestions[qIndex];
+      const qBubble = document.createElement('div');
+      qBubble.className = 'bubble-q';
+      qBubble.textContent = '...';
+      chatBox.appendChild(qBubble);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      // small breathing pause + nicer typing effect
+      setTimeout(() => {
+        qBubble.textContent = '';
+        let i = 0; const speed = Math.max(10, Math.floor(600 / Math.max(q.length,10)) );
+        const typer = setInterval(() => {
+          qBubble.textContent += q.charAt(i) || '';
+          i++;
+          if(i > q.length) clearInterval(typer);
+          chatBox.scrollTop = chatBox.scrollHeight;
+        }, speed);
+      }, 420);
+    }
+
+    document.getElementById('send-answer').addEventListener('click', submitAnswer);
+    input.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') submitAnswer(); });
+
+    function submitAnswer(){
+      const val = input.value.trim(); if(!val) return;
+      const aBubble = document.createElement('div'); aBubble.className = 'bubble-a'; aBubble.textContent = val; chatBox.appendChild(aBubble); chatBox.scrollTop = chatBox.scrollHeight;
+      answers.push({ question: sessionQuestions[qIndex], answer: val });
+      input.value = '';
+      qIndex++;
+      setTimeout(() => showNext(), 520);
+    }
+
+    function updateProgress(){ progress.textContent = `Question ${Math.min(qIndex+1, sessionQuestions.length)} of ${sessionQuestions.length}`; }
+
+    function endSession(){
+      updateProgress();
+      const now = new Date();
+      const dateStr = now.toLocaleString();
+
+      let detailsEN = '';
+      let detailsAR = '';
+      answers.forEach((pair, idx) =>{
+        detailsEN += `${idx+1}. ${pair.question}\n   → ${pair.answer}\n\n`;
+        detailsAR += `${idx+1}. ${pair.question}\n   → ${pair.answer}\n\n`;
+      });
+
+      let tone = "neutral";
+      if(currentMood === 'angry') tone = "angry / tense";
+      if(currentMood === 'sad') tone = "sad / heavy";
+      if(currentMood === 'missing') tone = "longing / nostalgic";
+      if(currentMood === 'lost') tone = "confused / overwhelmed";
+
+      const reportEN = `Aya's Emotional Report\nMood detected: ${capitalize(currentMood)}\nSession length: ${answers.length} questions\nOverall tone: ${tone}\n\nDetailed answers:\n${detailsEN}\nPsychological Insight (EN):\nAya showed a ${tone} tone in this session. The answers indicate emotional activation related to personal relationships and internal conflict. Consider offering space, active listening, and gentle validation.`;
+
+      const reportAR = `تقرير آية العاطفي\nالحالة: ${arabicMood(currentMood)}\nطول الجلسة: ${answers.length} سؤال\nالطابع العام: ${arabicTone(currentMood)}\n\nتفاصيل الإجابات:\n${detailsAR}\nالتحليل النفسي (AR):\nأظهرت آية حالة ${arabicTone(currentMood)} خلال هذه الجلسة. تشير الإجابات إلى وجود شحنة عاطفية مرتبطة بالعلاقات الشخصية والصراعات الداخلية. يُنصح بتوفير مساحة آمنة، الاستماع الفعّال، والتأكيد الهادئ على المشاعر.`;
+
+      const fullReport = `--- Aya's Emotional Report ---\nDate: ${dateStr}\nMood: ${capitalize(currentMood)}\nSession length: ${answers.length}\n\n${reportEN}\n\n${reportAR}\n--- End of Report ---`;
+
+      finalSummaryEl.textContent = fullReport;
+      finalScreen.style.display = 'block';
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      document.getElementById('send-report').onclick = () => { sendSessionEmail(fullReport, dateStr); };
+      document.getElementById('restart').onclick = () => { chatScreen.style.display = 'none'; moodScreen.style.display = 'block'; chatBox.innerHTML = ''; finalScreen.style.display = 'none'; };
+    }
+
+    function sendSessionEmail(reportText, dateStr){
+      const payload = { mood: capitalize(currentMood), date: dateStr, summary: reportText, to_email: RECIPIENT_EMAIL };
+      emailjs.send(SERVICE_ID, TEMPLATE_ID, payload)
+        .then(()=>{ alert('Report sent privately. Thank you.'); })
+        .catch(err=>{ console.error('EmailJS error', err); alert('Sending failed — check console or EmailJS settings.'); });
+    }
+
+    /* helpers */
+    function capitalize(s){ if(!s) return s; return s.charAt(0).toUpperCase() + s.slice(1); }
+    function arabicMood(m){ if(m==='angry') return 'غاضبة'; if(m==='sad') return 'حزينة'; if(m==='missing') return 'مشتاقة'; if(m==='lost') return 'مشتتة'; return m; }
+    function arabicTone(m){ if(m==='angry') return 'غاضبة / متوترة'; if(m==='sad') return 'حزينة / ثقيلة'; if(m==='missing') return 'مشتاقة / حنينية'; if(m==='lost') return 'مشتتة / محتاجة وضوح'; return m; }
+
+  </script>
+
+<script>
+// LANGUAGE + BACK now loaded AFTER elements exist
+
+const langBtn2 = document.getElementById('lang-toggle');
+let langState = 'en';
+
+langBtn2.addEventListener('click', ()=>{
+  const oldLang = langState;
+  langState = langState === 'en' ? 'ar' : 'en';
+  document.querySelectorAll('.t-en').forEach(e=> e.style.display = langState==='en' ? 'block' : 'none');
+  document.querySelectorAll('.t-ar').forEach(e=> e.style.display = langState==='ar' ? 'block' : 'none');
+  langBtn2.textContent = langState === 'en' ? 'العربية' : 'English';
+
+  // --- Dynamic question switching (Option B) ---
+  if(currentMood && chatScreen.style.display === 'block'){
+    const currentQ = QUESTIONS[currentMood][langState][qIndex] || '';
+    const bubbles = document.querySelectorAll('.bubble-q');
+    if(bubbles.length){
+      bubbles[bubbles.length-1].textContent = currentQ;
+    }
+  }
+});('click', ()=>{
+  langState = langState === 'en' ? 'ar' : 'en';
+  document.querySelectorAll('.t-en').forEach(e=> e.style.display = langState==='en' ? 'block' : 'none');
+  document.querySelectorAll('.t-ar').forEach(e=> e.style.display = langState==='ar' ? 'block' : 'none');
+  langBtn2.textContent = langState === 'en' ? 'العربية' : 'English';
+});
+
+// FIX BACK BUTTON
+const backReal = document.getElementById('back-to-welcome');
+backReal.addEventListener('click', ()=>{
+  document.getElementById('mood-screen').style.display = 'none';
+  document.getElementById('welcome-screen').style.display = 'block';
+});
+</script>
+
+<!-- Info Section -->
+<div id="info-panel" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:999;justify-content:center;align-items:center;padding:20px;">
+  <div style="background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));padding:24px;border-radius:16px;max-width:480px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.3);">
+    <h2 style="color:var(--pink);margin-top:0" class="t-en">Why Amir created this space</h2>
+    <h2 style="color:var(--pink);margin-top:0;display:none" class="t-ar">علاش أمير دار هذي المساحة</h2>
+
+    <p class="t-en" style="color:var(--muted);font-size:15px;line-height:1.6;">
+      Amir built this place for you — a quiet corner where your feelings matter. He wanted you to have a space where your heart is heard gently, without pressure, without noise. A space made with care, hoping it holds your softness the way he sees it. You are important to him… more than you think.
+    </p>
+
+    <p class="t-ar" style="color:var(--muted);font-size:15px;line-height:1.8;display:none;">
+      أمیر دار هذي المساحة على جالك — ركن هادئ يسمع لقلبك بلا ضغط، بلا ضجيج. كان حاب يكون عندك مكان ترتاحي فيه، مكان يفهمك ويحضن مشاعرك بلُطف. دارها بنيّة صافية… باش يحافظ على رقتك بالطريقة اللي يشوفك بيها. أنتِ مهمة عنده… أكثر مما تتخيّلي.
+    </p>
+
+    <button id="close-info" class="btn ghost" style="margin-top:18px">OK</button>
+  </div>
+</div>
+
+<script>
+// INFO BUTTON LOGIC
+const infoBtn = document.getElementById('info-btn');
+const infoPanel = document.getElementById('info-panel');
+const closeInfo = document.getElementById('close-info');
+
+infoBtn.addEventListener('click', ()=>{
+  infoPanel.style.display = 'flex';
+});
+
+closeInfo.addEventListener('click', ()=>{
+  infoPanel.style.display = 'none';
+});
+</script>
+
+</body>
+</html>
